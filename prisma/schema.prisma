@@ -1,0 +1,47 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum GameStatus {
+  Waiting
+  Live
+  Finished
+}
+
+enum Role {
+  Admin
+  Player
+}
+
+model User {
+  id        Int               @id @default(autoincrement())
+  email     String            @unique
+  name      String?
+  games     GameParticipant[]
+  createdAt DateTime          @default(now())
+}
+
+model Game {
+  id           Int               @id @default(autoincrement())
+  title        String
+  status       GameStatus        @default(Waiting) // הוספת סטטוס לפי האפיון
+  startTime    DateTime          @default(now())
+  participants GameParticipant[]
+}
+
+model GameParticipant {
+  id      Int    @id @default(autoincrement())
+  role    Role   @default(Player) // שימוש ב-Enum
+  score   Int    @default(0)
+  userId  Int
+  gameId  Int
+  user    User   @relation(fields: [userId], references: [id])
+  game    Game   @relation(fields: [gameId], references: [id])
+
+  @@unique([userId, gameId])
+}

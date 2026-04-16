@@ -1,0 +1,21 @@
+version: '3.8'
+
+services:
+  # שירות מסד הנתונים
+  db:
+    image: postgres:15
+    restart: always
+    environment:
+      POSTGRES_USER: myuser
+      POSTGRES_PASSWORD: mypassword
+      POSTGRES_DB: gamedb
+    ports:
+      - "5432:5432"
+
+  # שירות האפליקציה שלך
+  app:
+    build: .
+    depends_on:
+      - db
+    environment:
+      DATABASE_URL: "postgresql://myuser:mypassword@db:5432/gamedb"
